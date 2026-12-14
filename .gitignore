@@ -1,0 +1,13 @@
+# Allowlist: ignore everything, then include only site + source files
+/*
+!.gitignore
+!index.html
+!*.html
+!*_files/
+!*.qmd
+!*.R
+!*.css
+!*.js
+!*.jpg
+!*.png
+!.nojekyll

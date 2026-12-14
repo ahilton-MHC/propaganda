@@ -1,0 +1,27 @@
+---
+title: "EDA"
+format: html
+editor: visual
+editor_options: 
+  chunk_output_type: console
+---
+
+## Overview
+
+Explore Alsenina et al. data.
+
+## Setup
+
+```{r}
+library(tidyverse)
+library(haven)
+library(here)
+```
+
+## Import data
+
+```{r}
+inequality_US_raw <- read_dta(here("Replication-files-AER/Data_Inequality_Perceptions_US.dta"))
+
+inequality_US_raw
+```
