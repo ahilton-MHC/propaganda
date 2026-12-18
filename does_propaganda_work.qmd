@@ -1,6 +1,9 @@
 ---
 title: "Does Propaganda Work?"
 subtitle: "A friendly introduction to social science data analysis"
+author: Adam Hilton
+date: today
+institute: Mount Holyoke College
 format: 
   html: 
     theme: cosmo
@@ -14,17 +17,21 @@ execute:
 editor: visual
 editor_options: 
   chunk_output_type: console
+bibliography: references.bib
 ---
 
 ```{r}
 #| label: setup
+
+# Load libraries
 library(tidyverse)
 library(here)
 library(broom)
 library(gt)
 library(webexercises)
 
-theme_set(theme_minimal(base_size = 12))
+# Set ggplot theme
+theme_set(theme_bw(base_size = 13))
 
 # Import survey data
 survey <- read_csv(here("DSS", "UA_survey.csv"))
@@ -33,22 +40,29 @@ survey <- read_csv(here("DSS", "UA_survey.csv"))
 precincts <- read_csv(here("DSS", "UA_precincts.csv"))
 ```
 
-![Russian President Vladimir Putin (Photo credit: Reporters Without Borders)](putin.jpg){#fig-putin fig-align="center"}
+![Russian President Vladimir Putin (Photo credit: Reporters Without Borders)](putin.jpg){#fig-putin fig-align="center" width="6in"}
 
 ## Introduction
 
-We already know that the world is rife with one-sided or misleading information intended to influence public opinion and affect people's behavior. But does propaganda actually change people's hearts and minds?
+Most of us are already aware that the world is rife with one-sided or misleading information intended to influence public opinion and affect people's behavior. But does it work? Does propaganda actually change people's hearts and minds? This is a type of causal question, which are commonly displayed in a diagram like in @fig-causal-diagram-1 below.
 
-$$
-\text{propaganda} \longrightarrow \text{hearts and minds}
-$$
+```{mermaid}
+%%| label: fig-causal-diagram-1
+%%| fig-cap: "A causal diagram conjecturing that propaganda may influence hearts and minds."
+%%| fig-align: center
+flowchart LR
+  A(Propaganda) --> B(Hearts and minds)
+```
 
-To investigate this big, important question, this module focuses on a specific case: the impact of Russian propaganda on Ukraine's 2014 parliamentary elections. Leading up to the 2014 elections and prior to Russia's full-scale invasion of Ukraine in 2022, the two neighboring countries were in fierce political and military conflict. Russian state-controlled television coverage of the conflict was intense and one-sided, claiming that the Ukrainian government was "anti-Russian" and illegitimate. This TV coverage was not only aired in Russia but also in parts of Ukraine, exposing some Ukrainian voters living near the border to pro-Russia propaganda.
+To investigate this big, important question, this module focuses on a specific case: the impact of Russian propaganda on Ukraine's 2014 parliamentary elections.[^1] Leading up to the 2014 elections and prior to Russia's full-scale invasion of Ukraine in 2022, the two neighboring countries were in fierce political and military conflict. Russian state-controlled television coverage of the conflict was intense and one-sided, claiming that the Ukrainian government was "anti-Russian" and illegitimate. This TV coverage was not only aired in Russia but also in parts of Ukraine, exposing some Ukrainians living near the border to pro-Russian propaganda.
 
 ```{r}
 #| label: fig-ukraine-map
 #| fig.showtext: true
 #| fig-align: center
+#| fig-height: 4.4
+#| cache: true
+#| fig-cap: "Ukraine and its border with Russia. Precincts in the <span style='color:#b0463a;'>**shaded strip**</span> lie within 25 km of the Russian border. Crimea is shown as part of Ukraine; it was annexed by Russia in 2014."
 library(sf)
 library(geodata)   # GADM boundaries (Crimea shown as part of Ukraine)
 library(ggtext)    # coloured text in the subtitle
@@ -97,7 +111,10 @@ russia     <- st_transform(russia, crs_ua) |>
   st_crop(xmin = -1.5e6, xmax = 2e6, ymin = -1e6, ymax = 1.2e6)
 neighbours <- st_transform(neighbours, crs_ua)
 
-ukraine <- st_union(oblasts)
+# Buffer out and back in to close tiny sliver holes between oblast polygons
+ukraine <- st_union(oblasts) |>
+  st_buffer(2000) |>
+  st_buffer(-2000)
 
 # --- 25 km border zone ------------------------------------------------------
 # Land border only: leave out Crimea so the narrow Kerch Strait isn't counted.
@@ -120,10 +137,7 @@ to_map <- function(df) {
 cities <- tribble(
   ~name,     ~lon,  ~lat,  ~hjust, ~nudge_x,
   "Kyiv",    30.52, 50.45, 0,      18000,
-  "Lviv",    24.03, 49.84, 0,      18000,
   "Kharkiv", 36.23, 49.99, 1,     -18000,
-  "Odesa",   30.73, 46.48, 0,      18000,
-  "Dnipro",  35.05, 48.46, 1,     -18000,
   "Donetsk", 37.80, 48.00, 1,     -18000
 ) |> to_map()
 
@@ -132,14 +146,12 @@ countries <- tribble(
   "RUSSIA",   39.8,  51.8,
   "BELARUS",  27.8,  52.6,
   "POLAND",   21.6,  51.4,
-  "MOLDOVA",  28.6,  47.1,
   "ROMANIA",  24.6,  46.2
 ) |> to_map()
 
 seas <- tribble(
   ~name,           ~lon,  ~lat,
-  "Black Sea",     32.0,  43.6,
-  "Sea of Azov",   36.6,  46.25
+  "Black Sea",     32.0,  43.6
 ) |> to_map()
 
 ukraine_label <- tibble(name = "UKRAINE", lon = 31.2, lat = 48.9) |> to_map()
@@ -156,7 +168,7 @@ ukraine_map <- ggplot() +
   geom_sf(data = neighbours, fill = col_land, colour = "white", linewidth = 0.4) +
   geom_sf(data = russia, fill = col_russia, colour = "white", linewidth = 0.4) +
   # Ukraine
-  geom_sf(data = oblasts, fill = col_ukraine, colour = "#d9d3c7", linewidth = 0.25) +
+  geom_sf(data = ukraine, fill = col_ukraine, colour = NA) +
   geom_sf(data = border_zone, fill = col_border, colour = NA, alpha = 0.55) +
   geom_sf(data = ukraine, fill = NA, colour = col_ink, linewidth = 0.45) +
   # cities
@@ -178,27 +190,10 @@ ukraine_map <- ggplot() +
                size = 8, colour = "#c9c1b3") +
   coord_sf(crs = crs_ua, xlim = xlim, ylim = ylim, expand = FALSE,
            datum = NA) +
-  labs(
-    title = "Ukraine and its border with Russia",
-    subtitle = glue::glue(
-      "Precincts in the <span style='color:{col_border};'>**shaded strip**</span> ",
-      "lie within 25 km of the Russian border"
-    ),
-    caption = "Boundaries: Crimea is shown as part of Ukraine; it was annexed by Russia in 2014."
-  ) +
   theme_void(base_family = "cosmo") +
   theme(
     panel.background  = element_rect(fill = col_sea, colour = NA),
     plot.background   = element_rect(fill = "white", colour = NA),
-    plot.title        = element_text(face = "plain",
-                                     size = 20, colour = col_ink,
-                                     margin = margin(b = 4)),
-    plot.subtitle     = element_markdown(size = 12, colour = "#6c757d",
-                                         margin = margin(b = 10)),
-    plot.caption      = element_text(size = 12, colour = col_muted, hjust = 0,
-                                     margin = margin(t = 8)),
-    plot.title.position   = "plot",
-    plot.caption.position = "plot",
     plot.margin       = margin(14, 14, 10, 14)
   )
 
@@ -207,27 +202,43 @@ ukraine_map
 
 We hypothesize that if propaganda actually changes hearts and minds, Ukrainians exposed to Russian TV would be more likely to vote for pro-Russian parties in the Ukrainian parliamentary elections.
 
-$$
-\text{Russian TV reception} \longrightarrow \text{pro-Russian vote}
-$$
+```{mermaid}
+%%| label: fig-causal-diagram-2
+%%| fig-cap: "A causal diagram conjecturing that Russian TV reception may influence Ukrainian voter behavior."
+%%| fig-align: center
+flowchart LR
+  A(Russian TV reception) --> B(pro-Russian vote)
+```
 
 ::: callout-note
 ### Learning goals
 
-After completing this module, you should be able to: - Translate big, important questions into tractable research designs that can generate answers. - Use causal diagrams to represent causal relationships between variables. - Leverage data visualizations to derive meaning from data. - Estimate causal effects from observational data.
+After completing this module, you should be able to:
+
+- Translate big, important questions into tractable research designs that can generate answers.
+
+- Leverage data visualizations to derive meaning from data.
+
+- Use causal diagrams to represent causal relationships between variables.
+
+- Estimate causal effects from observational data.
 :::
 
-## Looking at our data
+## Data Visualization
 
-To find out if the evidence supports our hypothesis, we begin by looking at some survey data that asked individual Ukrainian respondents two questions:
+To find out if the evidence supports our hypothesis, we begin by looking at some survey data that asked individual Ukrainian respondents three questions:
 
 1.  Do you receive Russian TV?
 
 2.  Did you vote for the pro-Russian party in the 2014 elections?
 
+3.  Do you live within 25 kilometers of the Russian border?
+
 Here is a preview of the first five rows of our survey dataset, followed by a variable description table below.
 
 ```{r}
+#| label: tbl-data-preview
+#| tbl-cap: "The three variables in the Ukrainian survey dataset."
 survey |> 
   slice_head(n = 5) |>
   gt() |>
@@ -239,14 +250,22 @@ survey |>
 ```
 
 | variable | description |
-|------------------------------------|------------------------------------|
+|----|----|
 | `russian_tv` | identifies whether respondent's precinct receives Russian TV: 1 = there is reception or 0 = there is no reception |
 | `pro_russian_vote` | identifies respondents who reported voting for a pro-Russia party: 1 = voted for a pro-Russia party or 0 = did not |
 | `within_25km` | identifies whether respondent's precinct is located within 25 kilometers of the Ukraine-Russia border: 1 = it is within 25 kilometers of the border or 0 = it is not |
 
-Visualizing the data in a bar chart may reveal underlying patterns.
+As we can see, the dataset includes three variables, each displayed as a vertical column. Even though they are not labeled, each horizontal row represents a single unit of observation—in this case, a Ukrainian survey respondent. The cells are filled in with values recording how each respondent answered each of the three survey questions.
+
+Reading the first row in @tbl-data-preview informs us that respondent number 1 lives in a precinct with Russian TV reception (`russian_tv = 1`), reports not voting for the a pro-Russian party (`pro_russian_vote = 0`), and lives within 25 km of the Ukraine-Russia border (`within_25km = 1`).
+
+While it's always good practice to take a look at raw data in this form, it can be difficult to detect any systematic patterns or relationships within it. This becomes all the more difficult when we work with very large datasets.
+
+A better way is to visualize our data as a graph or a chart. @fig-histogram-1 represents the survey data as a **bar chart**. The differently colored bars represent survey respondents that [**did**]{style="color:#D95F02;"} or [**did not**]{style="color:#1B9E77;"} vote for a pro-Russian party. The horizontal x-axis divides respondents according to whether or not they receive Russian TV, and the height of the bars display the number of respondents that fall into each category.
 
 ```{r}
+#| label: fig-histogram-1
+#| fig-cap: "Russian TV reception and Ukrainian voting behavior"
 survey |> 
   ggplot(aes(x = factor(russian_tv), fill = factor(pro_russian_vote))) +
   geom_bar(position = "dodge") +
@@ -257,20 +276,17 @@ survey |>
   ylim(0, 175) +
   labs(x = "Russian TV reception", 
        y = "Number of respondents", 
-       fill = "Pro-Russia Vote", 
-       title = "Voter behavior and Russian TV reception") +
-  scale_fill_brewer(labels = c("No", "Yes"), palette = "Set2") +
+       fill = "Pro-Russia Vote") +
+  scale_fill_brewer(labels = c("No", "Yes"), palette = "Dark2") +
   scale_x_discrete(labels = c("No", "Yes")) +
   theme(legend.position = "bottom")
   
-
-
 ```
 
 ::: callout-tip
-## Learning check: did propaganda work?
+## Learning check
 
-Based on the bar chart above, which statement best describes the pattern in the raw data?
+Based what you see in the bar chart above, which statement best describes the pattern in the raw data?
 
 ```{r}
 #| results: asis
@@ -284,43 +300,111 @@ cat(longmcq(opts))
 ```
 :::
 
-### Grounds for skepticism
+#### Grounds for skepticism
 
-As social scientists, we should always be skeptical about the patterns we think we detect in the data. There could be other factors at work. For instance, what if areas that receive Russian TV simply have larger populations than areas that don't? Rather than relying on raw counts, we could take population differences into account by calculating the **proportion** of pro-Russian votes.
-
-Controlling for population
-
-```{r}
-survey |> 
-  mutate(russian_tv = as_factor(russian_tv)) |> 
-  group_by(russian_tv) |> 
-  summarize(vote_share = mean(pro_russian_vote)) |> 
-  gt() |> 
-  fmt_number(scale_by = 100) |> 
-  cols_label(
-   russian_tv = md("**Russian TV Reception**"),
-   vote_share = md("**Pro-Russian Vote Share (%)**")
-  ) |> 
-  cols_align(align = "center")
-```
-
-The data table suggests that a larger proportion of those that were exposed to Russian propaganda reported voting for a pro-Russian party compared to those that weren't exposed.
-
-The question remains: did exposure to Russian propaganda change how some Ukrainians voted? In other words, did Russian propaganda work, at least on some voters?
+As social scientists, we should always be skeptical about the patterns we think we detect in raw data. There could be other factors at work. For instance, what if areas that receive Russian TV simply have larger populations than areas that don't? What if there are other factors, such as ideological inclinations, that make some Ukrainians more likely to tune into Russian TV in the first place? How can we design our research to make a valid causal inference about the effect of Russian propaganda on Ukraine's election possible?
 
 ## Making a causal inference
 
-To recap, we want to find out if receiving Russian TV had a meaningful effect on a viewer's probability of voting for a pro-Russian party in the 2014 Ukrainian parliamentary election.
-
 #### The experimental ideal
 
-In an ideal world, our task would be relatively straightforward if we, as researchers, could randomly assign some Ukrainians to a treatment group that receives Russian TV and others to a control group that does not. By randomizing who gets exposed to the treatment, we would know that the only systematic difference between the groups is their Russian TV reception.
+In an ideal world, our task would be relatively straightforward if we, as researchers, could randomly assign some Ukrainians to a [**treatment group**]{style="color:#D95F02;"} that receives Russian TV and others to a [**control group**]{style="color:#1B9E77;"} that does not. If we didn't randomize, a simple comparison of voting behavior between Russian TV viewers and non-viewers would worry us because there may be other things that distinguish Ukrainians who tune in to Russian TV and those that don't, like prior ideological leanings. In this case, a simple comparison of voting behavior between Russian TV watchers and others may not necessarily reflect the influence of propaganda on their vote.
 
-their average voting behavior differs between the groups.
+By randomizing who gets exposed to the treatment—say, by flipping a coin—we would know that the only systematic difference between the groups is their Russian TV reception.
+
+```{mermaid}
+%%| label: fig-experimental-diagram-1
+%%| fig-cap: "A causal diagram depicting a hypothetical experiment in which a random coin flip assigns Russian TV reception to see how it affects voting behavior."
+%%| fig-align: center
+flowchart LR
+  A(coin flip) --> B(Russian TV reception) 
+  A --> C(no Russian TV reception)
+  B --> D(pro-Russian vote)
+  C --> E(pro-Russian vote)
+  classDef control fill:#d9efe8,stroke:#1B9E77,color:#1B9E77
+  classDef treatment fill:#fbe3d1,stroke:#D95F02,color:#D95F02
+  class B,D treatment
+  class C,E control
+  linkStyle 0,2 stroke:#D95F02,stroke-width:2px
+  linkStyle 1,3 stroke:#1B9E77,stroke-width:2px
+```
+
+Of course, by assigning Ukrainians in our hypothetical experiment to either the treatment or control group, we rob ourselves of observing how each individual *would've* voted if they had been assigned to the opposite group. The inability to compare an individual's actual outcome to their **counterfactual** outcome is known as ***the fundamental problem of causal inference***.
+
+One common response to the fundamental problem is to compare the group-level averages instead. After randomly assigning some Ukrainians to receive Russian TV propaganda and others to not receive it, we could calculate the average outcome $\bar{Y}$ (pronounced "y-bar") for both treatment and control groups. The difference between these average outcomes is the **average treatment effect**.
 
 $$
-\widehat{\text{average treatment effect}} = \bar{Y}_\text{treatment group} - \bar{Y}_\text{control group}
+\text{average treatment effect} = \bar{Y}_{\textcolor{#D95F02}{\text{treatment group}}} - \bar{Y}_{\textcolor{#1B9E77}{\text{control group}}}
 $$
+
+```{r}
+#| label: tbl-avg-outcomes
+#| tbl-cap: "Average pro-Russian vote by Russian TV reception."
+survey |> 
+  group_by(russian_tv) |> 
+  summarize(
+    n = n(),
+    avg_outcome = mean(pro_russian_vote)
+  ) |> 
+  mutate(
+    russian_tv = if_else(
+      russian_tv == 1, 
+      "Treatment (Russian TV)", 
+      "Control (no Russian TV)"
+    )
+  ) |> 
+  gt() |> 
+  cols_label(
+    russian_tv = "Group",
+    n = "Respondents",
+    avg_outcome = "Average pro-Russian vote"
+  ) |> 
+  fmt_percent(columns = avg_outcome, decimals = 1) |> 
+  cols_align(align = "center") |> 
+  cols_align(align = "left", columns = russian_tv) |> 
+  tab_style(
+    style = cell_text(weight = "bold"),
+    locations = cells_column_labels()
+  ) |> 
+  tab_style(
+    style = cell_text(color = "#1B9E77", weight = "bold"),
+    locations = cells_body(columns = russian_tv, rows = str_detect(russian_tv, "^Control"))
+  ) |> 
+  tab_style(
+    style = cell_text(color = "#D95F02", weight = "bold"),
+    locations = cells_body(columns = russian_tv, rows = str_detect(russian_tv, "^Treatment"))
+  ) |> 
+  tab_source_note("Average pro-Russian vote is the share of respondents voting for a pro-Russian party.")
+```
+
+To calculate the average treatment effect, we simply take the difference:
+
+$$
+\text{average treatment effect} = 29 - 17.1 = 11.9 \text{ percentage points}
+$$
+
+::: callout-tip
+## Learning check
+
+Our hypothetical experiment produced an average treatment effect of 11.9 percentage points. Which of the following is the best interpretation of this number?
+
+```{r}
+#| results: asis
+opts <- c(
+   "Every Ukrainian who received Russian TV was 11.9 percentage points more likely to vote for a pro-Russian party.",
+   "11.9% of Ukrainians who received Russian TV switched their vote to a pro-Russian party.",
+   answer = "On average, the share of pro-Russian voters was 11.9 percentage points higher in the group that received Russian TV than in the group that did not.",
+   "Overall, 11.9% of all respondents voted for a pro-Russian party."
+)
+cat(longmcq(opts))
+```
+:::
+
+#### The reality of observational research
+
+Sadly, our hypothetical experiment is not real. In fact, it is very common in the social sciences to find that the experiments we can imagine are in fact unfeasible, too costly, or unethical to carry out in the real world. Most of the time researchers in the social sciences cannot randomly assign people to treatment or control groups and then simply subtract their differences to estimate average causal effects. In contrast to experiment designs, we usually must work with **observational data**.
+
+Observational designs require additional features to address the fact that our treatment and control groups may not be comparable on average.
 
 ### Specify statistical model
 
@@ -364,3 +448,21 @@ opts2 <- c(
 cat(longmcq(opts2))
 ```
 :::
+
+## Dealing with confounders
+
+```{mermaid}
+%%| label: fig-causal-diagram-3
+%%| fig-cap: "A causal diagram in which living within 25 km of the Russian border is a confounder: it may affect both exposure to propaganda and hearts and minds."
+%%| fig-align: center
+flowchart LR
+  C(within_25km) --> A(Propaganda)
+  C --> B(Hearts and minds)
+  A --> B
+```
+
+## Summary
+
+To recap, we set out with a big, important question: does propaganda work? To answer it, we looked to see if receiving Russian TV had a meaningful effect on a viewer's probability of voting for a pro-Russian party in the 2014 Ukrainian parliamentary election. By working with observational data, causal diagrams, and a multiple regression model we were able to
+
+[^1]: This module is based on @llaudetDataAnalysisSocial2023, Chapter 5. Data supplied by the authors.

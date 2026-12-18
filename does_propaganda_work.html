@@ -6,6 +6,8 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Adam Hilton">
+<meta name="dcterms.date" content="2026-12-18">
 
 <title>Does Propaganda Work?</title>
 <style>
@@ -23,7 +25,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="does_propaganda_work_files/libs/clipboard/clipboard.min.js"></script>
@@ -37,6 +58,9 @@ ul.task-list li input[type="checkbox"] {
 <script src="does_propaganda_work_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="does_propaganda_work_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="does_propaganda_work_files/libs/bootstrap/bootstrap-8ffd5f67044e5306d9846f29df41dda5.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="does_propaganda_work_files/libs/quarto-diagram/mermaid.min.js"></script>
+<script src="does_propaganda_work_files/libs/quarto-diagram/mermaid-init.js"></script>
+<link href="does_propaganda_work_files/libs/quarto-diagram/mermaid.css" rel="stylesheet">
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -80,15 +104,14 @@ window.Quarto = {
    
   <ul>
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
-  <li><a href="#looking-at-our-data" id="toc-looking-at-our-data" class="nav-link" data-scroll-target="#looking-at-our-data">Looking at our data</a>
-  <ul class="collapse">
-  <li><a href="#grounds-for-skepticism" id="toc-grounds-for-skepticism" class="nav-link" data-scroll-target="#grounds-for-skepticism">Grounds for skepticism</a></li>
-  </ul></li>
+  <li><a href="#data-visualization" id="toc-data-visualization" class="nav-link" data-scroll-target="#data-visualization">Data Visualization</a></li>
   <li><a href="#making-a-causal-inference" id="toc-making-a-causal-inference" class="nav-link" data-scroll-target="#making-a-causal-inference">Making a causal inference</a>
   <ul class="collapse">
   <li><a href="#specify-statistical-model" id="toc-specify-statistical-model" class="nav-link" data-scroll-target="#specify-statistical-model">Specify statistical model</a></li>
   <li><a href="#fit-model-to-data" id="toc-fit-model-to-data" class="nav-link" data-scroll-target="#fit-model-to-data">Fit model to data</a></li>
   </ul></li>
+  <li><a href="#dealing-with-confounders" id="toc-dealing-with-confounders" class="nav-link" data-scroll-target="#dealing-with-confounders">Dealing with confounders</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary">Summary</a></li>
   </ul>
 </nav>
 </div>
@@ -101,10 +124,29 @@ window.Quarto = {
 </div>
 
 
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Author</div>
+  <div class="quarto-title-meta-heading">Affiliation</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Adam Hilton </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            Mount Holyoke College
+          </p>
+      </div>
+  </div>
 
 <div class="quarto-title-meta">
 
-    
+      
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 18, 2026</p>
+    </div>
+  </div>
   
     
   </div>
@@ -117,7 +159,7 @@ window.Quarto = {
 <div id="fig-putin" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-putin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="putin.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img">
+<img src="putin.jpg" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:6in">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-putin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Russian President Vladimir Putin (Photo credit: Reporters Without Borders)
@@ -126,29 +168,59 @@ Figure&nbsp;1: Russian President Vladimir Putin (Photo credit: Reporters Without
 </div>
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>We already know that the world is rife with one-sided or misleading information intended to influence public opinion and affect people’s behavior. But does propaganda actually change people’s hearts and minds?</p>
-<p><span class="math display">\[
-\text{propaganda} \longrightarrow \text{hearts and minds}
-\]</span></p>
-<p>To investigate this big, important question, this module focuses on a specific case: the impact of Russian propaganda on Ukraine’s 2014 parliamentary elections. Leading up to the 2014 elections and prior to Russia’s full-scale invasion of Ukraine in 2022, the two neighboring countries were in fierce political and military conflict. Russian state-controlled television coverage of the conflict was intense and one-sided, claiming that the Ukrainian government was “anti-Russian” and illegitimate. This TV coverage was not only aired in Russia but also in parts of Ukraine, exposing some Ukrainian voters living near the border to pro-Russia propaganda.</p>
+<p>Most of us are already aware that the world is rife with one-sided or misleading information intended to influence public opinion and affect people’s behavior. But does it work? Does propaganda actually change people’s hearts and minds? This is a type of causal question, which are commonly displayed in a diagram like in <a href="#fig-causal-diagram-1" class="quarto-xref">Figure&nbsp;2</a> below.</p>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="fig-ukraine-map" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center" width="576">
+<div id="fig-causal-diagram-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-causal-diagram-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div>
+<pre class="mermaid mermaid-js" data-label="fig-causal-diagram-1">flowchart LR
+  A(Propaganda) --&gt; B(Hearts and minds)
+</pre>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-causal-diagram-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: A causal diagram conjecturing that propaganda may influence hearts and minds.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>To investigate this big, important question, this module focuses on a specific case: the impact of Russian propaganda on Ukraine’s 2014 parliamentary elections.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> Leading up to the 2014 elections and prior to Russia’s full-scale invasion of Ukraine in 2022, the two neighboring countries were in fierce political and military conflict. Russian state-controlled television coverage of the conflict was intense and one-sided, claiming that the Ukrainian government was “anti-Russian” and illegitimate. This TV coverage was not only aired in Russia but also in parts of Ukraine, exposing some Ukrainians living near the border to pro-Russian propaganda.</p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-ukraine-map" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ukraine-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="does_propaganda_work_files/figure-html/fig-ukraine-map-1.png" id="fig-ukraine-map" class="img-fluid quarto-figure quarto-figure-center anchored figure-img" width="576">
+<img src="does_propaganda_work_files/figure-html/fig-ukraine-map-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="576">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-ukraine-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ukraine-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Ukraine and its border with Russia. Precincts in the <span style="color:#b0463a;"><strong>shaded strip</strong></span> lie within 25 km of the Russian border. Crimea is shown as part of Ukraine; it was annexed by Russia in 2014.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
 <p>We hypothesize that if propaganda actually changes hearts and minds, Ukrainians exposed to Russian TV would be more likely to vote for pro-Russian parties in the Ukrainian parliamentary elections.</p>
-<p><span class="math display">\[
-\text{Russian TV reception} \longrightarrow \text{pro-Russian vote}
-\]</span></p>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-causal-diagram-2" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-causal-diagram-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div>
+<pre class="mermaid mermaid-js" data-label="fig-causal-diagram-2">flowchart LR
+  A(Russian TV reception) --&gt; B(pro-Russian vote)
+</pre>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-causal-diagram-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: A causal diagram conjecturing that Russian TV reception may influence Ukrainian voter behavior.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -159,37 +231,50 @@ Figure&nbsp;2
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>After completing this module, you should be able to: - Translate big, important questions into tractable research designs that can generate answers. - Use causal diagrams to represent causal relationships between variables. - Leverage data visualizations to derive meaning from data. - Estimate causal effects from observational data.</p>
+<p>After completing this module, you should be able to:</p>
+<ul>
+<li><p>Translate big, important questions into tractable research designs that can generate answers.</p></li>
+<li><p>Leverage data visualizations to derive meaning from data.</p></li>
+<li><p>Use causal diagrams to represent causal relationships between variables.</p></li>
+<li><p>Estimate causal effects from observational data.</p></li>
+</ul>
 </div>
 </div>
 </section>
-<section id="looking-at-our-data" class="level2">
-<h2 class="anchored" data-anchor-id="looking-at-our-data">Looking at our data</h2>
-<p>To find out if the evidence supports our hypothesis, we begin by looking at some survey data that asked individual Ukrainian respondents two questions:</p>
+<section id="data-visualization" class="level2">
+<h2 class="anchored" data-anchor-id="data-visualization">Data Visualization</h2>
+<p>To find out if the evidence supports our hypothesis, we begin by looking at some survey data that asked individual Ukrainian respondents three questions:</p>
 <ol type="1">
 <li><p>Do you receive Russian TV?</p></li>
 <li><p>Did you vote for the pro-Russian party in the 2014 elections?</p></li>
+<li><p>Do you live within 25 kilometers of the Russian border?</p></li>
 </ol>
 <p>Here is a preview of the first five rows of our survey dataset, followed by a variable description table below.</p>
 <div class="cell">
+<div id="tbl-data-preview" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-data-preview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: The three variables in the Ukrainian survey dataset.
+</figcaption>
+<div aria-describedby="tbl-data-preview-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div id="ktvzyvvvkf" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#ktvzyvvvkf table {
+<div id="ypzklfzigp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#ypzklfzigp table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#ktvzyvvvkf thead, #ktvzyvvvkf tbody, #ktvzyvvvkf tfoot, #ktvzyvvvkf tr, #ktvzyvvvkf td, #ktvzyvvvkf th {
+#ypzklfzigp thead, #ypzklfzigp tbody, #ypzklfzigp tfoot, #ypzklfzigp tr, #ypzklfzigp td, #ypzklfzigp th {
   border-style: none;
 }
 
-#ktvzyvvvkf p {
+#ypzklfzigp p {
   margin: 0;
   padding: 0;
 }
 
-#ktvzyvvvkf .gt_table {
+#ypzklfzigp .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -215,12 +300,12 @@ Figure&nbsp;2
   border-left-color: #D3D3D3;
 }
 
-#ktvzyvvvkf .gt_caption {
+#ypzklfzigp .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#ktvzyvvvkf .gt_title {
+#ypzklfzigp .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -232,7 +317,7 @@ Figure&nbsp;2
   border-bottom-width: 0;
 }
 
-#ktvzyvvvkf .gt_subtitle {
+#ypzklfzigp .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -244,7 +329,7 @@ Figure&nbsp;2
   border-top-width: 0;
 }
 
-#ktvzyvvvkf .gt_heading {
+#ypzklfzigp .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -256,13 +341,13 @@ Figure&nbsp;2
   border-right-color: #D3D3D3;
 }
 
-#ktvzyvvvkf .gt_bottom_border {
+#ypzklfzigp .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#ktvzyvvvkf .gt_col_headings {
+#ypzklfzigp .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -277,7 +362,7 @@ Figure&nbsp;2
   border-right-color: #D3D3D3;
 }
 
-#ktvzyvvvkf .gt_col_heading {
+#ypzklfzigp .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -297,7 +382,7 @@ Figure&nbsp;2
   overflow-x: hidden;
 }
 
-#ktvzyvvvkf .gt_column_spanner_outer {
+#ypzklfzigp .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -309,15 +394,15 @@ Figure&nbsp;2
   padding-right: 4px;
 }
 
-#ktvzyvvvkf .gt_column_spanner_outer:first-child {
+#ypzklfzigp .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#ktvzyvvvkf .gt_column_spanner_outer:last-child {
+#ypzklfzigp .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#ktvzyvvvkf .gt_column_spanner {
+#ypzklfzigp .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -329,11 +414,11 @@ Figure&nbsp;2
   width: 100%;
 }
 
-#ktvzyvvvkf .gt_spanner_row {
+#ypzklfzigp .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#ktvzyvvvkf .gt_group_heading {
+#ypzklfzigp .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -359,7 +444,7 @@ Figure&nbsp;2
   text-align: left;
 }
 
-#ktvzyvvvkf .gt_empty_group_heading {
+#ypzklfzigp .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -374,15 +459,15 @@ Figure&nbsp;2
   vertical-align: middle;
 }
 
-#ktvzyvvvkf .gt_from_md > :first-child {
+#ypzklfzigp .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#ktvzyvvvkf .gt_from_md > :last-child {
+#ypzklfzigp .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#ktvzyvvvkf .gt_row {
+#ypzklfzigp .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -401,7 +486,7 @@ Figure&nbsp;2
   overflow-x: hidden;
 }
 
-#ktvzyvvvkf .gt_stub {
+#ypzklfzigp .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -414,7 +499,7 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#ktvzyvvvkf .gt_stub_row_group {
+#ypzklfzigp .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -428,15 +513,15 @@ Figure&nbsp;2
   vertical-align: top;
 }
 
-#ktvzyvvvkf .gt_row_group_first td {
+#ypzklfzigp .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#ktvzyvvvkf .gt_row_group_first th {
+#ypzklfzigp .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#ktvzyvvvkf .gt_summary_row {
+#ypzklfzigp .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -446,16 +531,16 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#ktvzyvvvkf .gt_first_summary_row {
+#ypzklfzigp .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#ktvzyvvvkf .gt_first_summary_row.thick {
+#ypzklfzigp .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#ktvzyvvvkf .gt_last_summary_row {
+#ypzklfzigp .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -465,7 +550,7 @@ Figure&nbsp;2
   border-bottom-color: #D3D3D3;
 }
 
-#ktvzyvvvkf .gt_grand_summary_row {
+#ypzklfzigp .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -475,7 +560,7 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#ktvzyvvvkf .gt_first_grand_summary_row {
+#ypzklfzigp .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -485,7 +570,7 @@ Figure&nbsp;2
   border-top-color: #D3D3D3;
 }
 
-#ktvzyvvvkf .gt_last_grand_summary_row_top {
+#ypzklfzigp .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -495,11 +580,11 @@ Figure&nbsp;2
   border-bottom-color: #D3D3D3;
 }
 
-#ktvzyvvvkf .gt_striped {
+#ypzklfzigp .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#ktvzyvvvkf .gt_table_body {
+#ypzklfzigp .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -508,7 +593,7 @@ Figure&nbsp;2
   border-bottom-color: #D3D3D3;
 }
 
-#ktvzyvvvkf .gt_footnotes {
+#ypzklfzigp .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -522,7 +607,7 @@ Figure&nbsp;2
   border-right-color: #D3D3D3;
 }
 
-#ktvzyvvvkf .gt_footnote {
+#ypzklfzigp .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -531,7 +616,7 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#ktvzyvvvkf .gt_sourcenotes {
+#ypzklfzigp .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -545,7 +630,7 @@ Figure&nbsp;2
   border-right-color: #D3D3D3;
 }
 
-#ktvzyvvvkf .gt_sourcenote {
+#ypzklfzigp .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -553,77 +638,77 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#ktvzyvvvkf .gt_left {
+#ypzklfzigp .gt_left {
   text-align: left;
 }
 
-#ktvzyvvvkf .gt_center {
+#ypzklfzigp .gt_center {
   text-align: center;
 }
 
-#ktvzyvvvkf .gt_right {
+#ypzklfzigp .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#ktvzyvvvkf .gt_font_normal {
+#ypzklfzigp .gt_font_normal {
   font-weight: normal;
 }
 
-#ktvzyvvvkf .gt_font_bold {
+#ypzklfzigp .gt_font_bold {
   font-weight: bold;
 }
 
-#ktvzyvvvkf .gt_font_italic {
+#ypzklfzigp .gt_font_italic {
   font-style: italic;
 }
 
-#ktvzyvvvkf .gt_super {
+#ypzklfzigp .gt_super {
   font-size: 65%;
 }
 
-#ktvzyvvvkf .gt_footnote_marks {
+#ypzklfzigp .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#ktvzyvvvkf .gt_asterisk {
+#ypzklfzigp .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#ktvzyvvvkf .gt_indent_1 {
+#ypzklfzigp .gt_indent_1 {
   text-indent: 5px;
 }
 
-#ktvzyvvvkf .gt_indent_2 {
+#ypzklfzigp .gt_indent_2 {
   text-indent: 10px;
 }
 
-#ktvzyvvvkf .gt_indent_3 {
+#ypzklfzigp .gt_indent_3 {
   text-indent: 15px;
 }
 
-#ktvzyvvvkf .gt_indent_4 {
+#ypzklfzigp .gt_indent_4 {
   text-indent: 20px;
 }
 
-#ktvzyvvvkf .gt_indent_5 {
+#ypzklfzigp .gt_indent_5 {
   text-indent: 25px;
 }
 
-#ktvzyvvvkf .katex-display {
+#ypzklfzigp .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#ktvzyvvvkf div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#ypzklfzigp div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
 
-<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
 <thead>
 <tr class="gt_col_headings header">
 <th id="russian_tv" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">russian_tv</th>
@@ -663,6 +748,9 @@ Figure&nbsp;2
 </div>
 </div>
 </div>
+</figure>
+</div>
+</div>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -689,12 +777,20 @@ Figure&nbsp;2
 </tr>
 </tbody>
 </table>
-<p>Visualizing the data in a bar chart may reveal underlying patterns.</p>
+<p>As we can see, the dataset includes three variables, each displayed as a vertical column. Even though they are not labeled, each horizontal row represents a single unit of observation—in this case, a Ukrainian survey respondent. The cells are filled in with values recording how each respondent answered each of the three survey questions.</p>
+<p>Reading the first row in <a href="#tbl-data-preview" class="quarto-xref">Table&nbsp;1</a> informs us that respondent number 1 lives in a precinct with Russian TV reception (<code>russian_tv = 1</code>), reports not voting for the a pro-Russian party (<code>pro_russian_vote = 0</code>), and lives within 25 km of the Ukraine-Russia border (<code>within_25km = 1</code>).</p>
+<p>While it’s always good practice to take a look at raw data in this form, it can be difficult to detect any systematic patterns or relationships within it. This becomes all the more difficult when we work with very large datasets.</p>
+<p>A better way is to visualize our data as a graph or a chart. <a href="#fig-histogram-1" class="quarto-xref">Figure&nbsp;5</a> represents the survey data as a <strong>bar chart</strong>. The differently colored bars represent survey respondents that <span style="color:#D95F02;"><strong>did</strong></span> or <span style="color:#1B9E77;"><strong>did not</strong></span> vote for a pro-Russian party. The horizontal x-axis divides respondents according to whether or not they receive Russian TV, and the height of the bars display the number of respondents that fall into each category.</p>
 <div class="cell">
 <div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="does_propaganda_work_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" width="576"></p>
+<div id="fig-histogram-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-histogram-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="does_propaganda_work_files/figure-html/fig-histogram-1-1.png" class="img-fluid figure-img" width="576">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-histogram-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Russian TV reception and Ukrainian voting behavior
+</figcaption>
 </figure>
 </div>
 </div>
@@ -705,39 +801,84 @@ Figure&nbsp;2
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Tip</span>Learning check: did propaganda work?
+<span class="screen-reader-only">Tip</span>Learning check
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Based on the bar chart above, which statement best describes the pattern in the raw data?</p>
-<div id="radio_AIAZJRJBTQ" class="webex-radiogroup">
-<label><input type="radio" autocomplete="off" name="radio_AIAZJRJBTQ" value=""> <span>Respondents who receive Russian TV are, in raw numbers, more likely to vote pro-Russian than those who don't.</span></label><label><input type="radio" autocomplete="off" name="radio_AIAZJRJBTQ" value="answer"> <span>While the number of people who did not vote for a pro-Russia party is similar for those with and without Russian TV reception, the pro-Russian vote is higher for those with reception</span></label><label><input type="radio" autocomplete="off" name="radio_AIAZJRJBTQ" value=""> <span>Receiving Russian TV causes a majority of viewers to switch their vote to the pro-Russian party.</span></label><label><input type="radio" autocomplete="off" name="radio_AIAZJRJBTQ" value=""> <span>There is no visible difference in voting behavior between those who do and don't receive Russian TV.</span></label>
+<p>Based what you see in the bar chart above, which statement best describes the pattern in the raw data?</p>
+<div id="radio_IMJXUWHUFP" class="webex-radiogroup">
+<label><input type="radio" autocomplete="off" name="radio_IMJXUWHUFP" value=""> <span>Respondents who receive Russian TV are, in raw numbers, more likely to vote pro-Russian than those who don't.</span></label><label><input type="radio" autocomplete="off" name="radio_IMJXUWHUFP" value="answer"> <span>While the number of people who did not vote for a pro-Russia party is similar for those with and without Russian TV reception, the pro-Russian vote is higher for those with reception</span></label><label><input type="radio" autocomplete="off" name="radio_IMJXUWHUFP" value=""> <span>Receiving Russian TV causes a majority of viewers to switch their vote to the pro-Russian party.</span></label><label><input type="radio" autocomplete="off" name="radio_IMJXUWHUFP" value=""> <span>There is no visible difference in voting behavior between those who do and don't receive Russian TV.</span></label>
 </div>
 </div>
 </div>
-<section id="grounds-for-skepticism" class="level3">
-<h3 class="anchored" data-anchor-id="grounds-for-skepticism">Grounds for skepticism</h3>
-<p>As social scientists, we should always be skeptical about the patterns we think we detect in the data. There could be other factors at work. For instance, what if areas that receive Russian TV simply have larger populations than areas that don’t? Rather than relying on raw counts, we could take population differences into account by calculating the <strong>proportion</strong> of pro-Russian votes.</p>
-<p>Controlling for population</p>
-<div class="cell">
+<section id="grounds-for-skepticism" class="level4">
+<h4 class="anchored" data-anchor-id="grounds-for-skepticism">Grounds for skepticism</h4>
+<p>As social scientists, we should always be skeptical about the patterns we think we detect in raw data. There could be other factors at work. For instance, what if areas that receive Russian TV simply have larger populations than areas that don’t? What if there are other factors, such as ideological inclinations, that make some Ukrainians more likely to tune into Russian TV in the first place? How can we design our research to make a valid causal inference about the effect of Russian propaganda on Ukraine’s election possible?</p>
+</section>
+</section>
+<section id="making-a-causal-inference" class="level2">
+<h2 class="anchored" data-anchor-id="making-a-causal-inference">Making a causal inference</h2>
+<section id="the-experimental-ideal" class="level4">
+<h4 class="anchored" data-anchor-id="the-experimental-ideal">The experimental ideal</h4>
+<p>In an ideal world, our task would be relatively straightforward if we, as researchers, could randomly assign some Ukrainians to a <span style="color:#D95F02;"><strong>treatment group</strong></span> that receives Russian TV and others to a <span style="color:#1B9E77;"><strong>control group</strong></span> that does not. If we didn’t randomize, a simple comparison of voting behavior between Russian TV viewers and non-viewers would worry us because there may be other things that distinguish Ukrainians who tune in to Russian TV and those that don’t, like prior ideological leanings. In this case, a simple comparison of voting behavior between Russian TV watchers and others may not necessarily reflect the influence of propaganda on their vote.</p>
+<p>By randomizing who gets exposed to the treatment—say, by flipping a coin—we would know that the only systematic difference between the groups is their Russian TV reception.</p>
+<div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<div id="chgtpzpyht" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#chgtpzpyht table {
+<div id="fig-experimental-diagram-1" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-experimental-diagram-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div>
+<pre class="mermaid mermaid-js" data-label="fig-experimental-diagram-1">flowchart LR
+  A(coin flip) --&gt; B(Russian TV reception) 
+  A --&gt; C(no Russian TV reception)
+  B --&gt; D(pro-Russian vote)
+  C --&gt; E(pro-Russian vote)
+  classDef control fill:#d9efe8,stroke:#1B9E77,color:#1B9E77
+  classDef treatment fill:#fbe3d1,stroke:#D95F02,color:#D95F02
+  class B,D treatment
+  class C,E control
+  linkStyle 0,2 stroke:#D95F02,stroke-width:2px
+  linkStyle 1,3 stroke:#1B9E77,stroke-width:2px
+</pre>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-experimental-diagram-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: A causal diagram depicting a hypothetical experiment in which a random coin flip assigns Russian TV reception to see how it affects voting behavior.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Of course, by assigning Ukrainians in our hypothetical experiment to either the treatment or control group, we rob ourselves of observing how each individual <em>would’ve</em> voted if they had been assigned to the opposite group. The inability to compare an individual’s actual outcome to their <strong>counterfactual</strong> outcome is known as <strong><em>the fundamental problem of causal inference</em></strong>.</p>
+<p>One common response to the fundamental problem is to compare the group-level averages instead. After randomly assigning some Ukrainians to receive Russian TV propaganda and others to not receive it, we could calculate the average outcome <span class="math inline">\(\bar{Y}\)</span> (pronounced “y-bar”) for both treatment and control groups. The difference between these average outcomes is the <strong>average treatment effect</strong>.</p>
+<p><span class="math display">\[
+\text{average treatment effect} = \bar{Y}_{\textcolor{#D95F02}{\text{treatment group}}} - \bar{Y}_{\textcolor{#1B9E77}{\text{control group}}}
+\]</span></p>
+<div class="cell">
+<div id="tbl-avg-outcomes" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-avg-outcomes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Average pro-Russian vote by Russian TV reception.
+</figcaption>
+<div aria-describedby="tbl-avg-outcomes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<div id="wucvqwwxzv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#wucvqwwxzv table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#chgtpzpyht thead, #chgtpzpyht tbody, #chgtpzpyht tfoot, #chgtpzpyht tr, #chgtpzpyht td, #chgtpzpyht th {
+#wucvqwwxzv thead, #wucvqwwxzv tbody, #wucvqwwxzv tfoot, #wucvqwwxzv tr, #wucvqwwxzv td, #wucvqwwxzv th {
   border-style: none;
 }
 
-#chgtpzpyht p {
+#wucvqwwxzv p {
   margin: 0;
   padding: 0;
 }
 
-#chgtpzpyht .gt_table {
+#wucvqwwxzv .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -763,12 +904,12 @@ Figure&nbsp;2
   border-left-color: #D3D3D3;
 }
 
-#chgtpzpyht .gt_caption {
+#wucvqwwxzv .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#chgtpzpyht .gt_title {
+#wucvqwwxzv .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -780,7 +921,7 @@ Figure&nbsp;2
   border-bottom-width: 0;
 }
 
-#chgtpzpyht .gt_subtitle {
+#wucvqwwxzv .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -792,7 +933,7 @@ Figure&nbsp;2
   border-top-width: 0;
 }
 
-#chgtpzpyht .gt_heading {
+#wucvqwwxzv .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -804,13 +945,13 @@ Figure&nbsp;2
   border-right-color: #D3D3D3;
 }
 
-#chgtpzpyht .gt_bottom_border {
+#wucvqwwxzv .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#chgtpzpyht .gt_col_headings {
+#wucvqwwxzv .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -825,7 +966,7 @@ Figure&nbsp;2
   border-right-color: #D3D3D3;
 }
 
-#chgtpzpyht .gt_col_heading {
+#wucvqwwxzv .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -845,7 +986,7 @@ Figure&nbsp;2
   overflow-x: hidden;
 }
 
-#chgtpzpyht .gt_column_spanner_outer {
+#wucvqwwxzv .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -857,15 +998,15 @@ Figure&nbsp;2
   padding-right: 4px;
 }
 
-#chgtpzpyht .gt_column_spanner_outer:first-child {
+#wucvqwwxzv .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#chgtpzpyht .gt_column_spanner_outer:last-child {
+#wucvqwwxzv .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#chgtpzpyht .gt_column_spanner {
+#wucvqwwxzv .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -877,11 +1018,11 @@ Figure&nbsp;2
   width: 100%;
 }
 
-#chgtpzpyht .gt_spanner_row {
+#wucvqwwxzv .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#chgtpzpyht .gt_group_heading {
+#wucvqwwxzv .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -907,7 +1048,7 @@ Figure&nbsp;2
   text-align: left;
 }
 
-#chgtpzpyht .gt_empty_group_heading {
+#wucvqwwxzv .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -922,15 +1063,15 @@ Figure&nbsp;2
   vertical-align: middle;
 }
 
-#chgtpzpyht .gt_from_md > :first-child {
+#wucvqwwxzv .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#chgtpzpyht .gt_from_md > :last-child {
+#wucvqwwxzv .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#chgtpzpyht .gt_row {
+#wucvqwwxzv .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -949,7 +1090,7 @@ Figure&nbsp;2
   overflow-x: hidden;
 }
 
-#chgtpzpyht .gt_stub {
+#wucvqwwxzv .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -962,7 +1103,7 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#chgtpzpyht .gt_stub_row_group {
+#wucvqwwxzv .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -976,15 +1117,15 @@ Figure&nbsp;2
   vertical-align: top;
 }
 
-#chgtpzpyht .gt_row_group_first td {
+#wucvqwwxzv .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#chgtpzpyht .gt_row_group_first th {
+#wucvqwwxzv .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#chgtpzpyht .gt_summary_row {
+#wucvqwwxzv .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -994,16 +1135,16 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#chgtpzpyht .gt_first_summary_row {
+#wucvqwwxzv .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#chgtpzpyht .gt_first_summary_row.thick {
+#wucvqwwxzv .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#chgtpzpyht .gt_last_summary_row {
+#wucvqwwxzv .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1013,7 +1154,7 @@ Figure&nbsp;2
   border-bottom-color: #D3D3D3;
 }
 
-#chgtpzpyht .gt_grand_summary_row {
+#wucvqwwxzv .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1023,7 +1164,7 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#chgtpzpyht .gt_first_grand_summary_row {
+#wucvqwwxzv .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1033,7 +1174,7 @@ Figure&nbsp;2
   border-top-color: #D3D3D3;
 }
 
-#chgtpzpyht .gt_last_grand_summary_row_top {
+#wucvqwwxzv .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1043,11 +1184,11 @@ Figure&nbsp;2
   border-bottom-color: #D3D3D3;
 }
 
-#chgtpzpyht .gt_striped {
+#wucvqwwxzv .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#chgtpzpyht .gt_table_body {
+#wucvqwwxzv .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1056,7 +1197,7 @@ Figure&nbsp;2
   border-bottom-color: #D3D3D3;
 }
 
-#chgtpzpyht .gt_footnotes {
+#wucvqwwxzv .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1070,7 +1211,7 @@ Figure&nbsp;2
   border-right-color: #D3D3D3;
 }
 
-#chgtpzpyht .gt_footnote {
+#wucvqwwxzv .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1079,7 +1220,7 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#chgtpzpyht .gt_sourcenotes {
+#wucvqwwxzv .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1093,7 +1234,7 @@ Figure&nbsp;2
   border-right-color: #D3D3D3;
 }
 
-#chgtpzpyht .gt_sourcenote {
+#wucvqwwxzv .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1101,112 +1242,134 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#chgtpzpyht .gt_left {
+#wucvqwwxzv .gt_left {
   text-align: left;
 }
 
-#chgtpzpyht .gt_center {
+#wucvqwwxzv .gt_center {
   text-align: center;
 }
 
-#chgtpzpyht .gt_right {
+#wucvqwwxzv .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#chgtpzpyht .gt_font_normal {
+#wucvqwwxzv .gt_font_normal {
   font-weight: normal;
 }
 
-#chgtpzpyht .gt_font_bold {
+#wucvqwwxzv .gt_font_bold {
   font-weight: bold;
 }
 
-#chgtpzpyht .gt_font_italic {
+#wucvqwwxzv .gt_font_italic {
   font-style: italic;
 }
 
-#chgtpzpyht .gt_super {
+#wucvqwwxzv .gt_super {
   font-size: 65%;
 }
 
-#chgtpzpyht .gt_footnote_marks {
+#wucvqwwxzv .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#chgtpzpyht .gt_asterisk {
+#wucvqwwxzv .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#chgtpzpyht .gt_indent_1 {
+#wucvqwwxzv .gt_indent_1 {
   text-indent: 5px;
 }
 
-#chgtpzpyht .gt_indent_2 {
+#wucvqwwxzv .gt_indent_2 {
   text-indent: 10px;
 }
 
-#chgtpzpyht .gt_indent_3 {
+#wucvqwwxzv .gt_indent_3 {
   text-indent: 15px;
 }
 
-#chgtpzpyht .gt_indent_4 {
+#wucvqwwxzv .gt_indent_4 {
   text-indent: 20px;
 }
 
-#chgtpzpyht .gt_indent_5 {
+#wucvqwwxzv .gt_indent_5 {
   text-indent: 25px;
 }
 
-#chgtpzpyht .katex-display {
+#wucvqwwxzv .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#chgtpzpyht div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#wucvqwwxzv div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
 
-<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<table class="gt_table cell caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
 <thead>
 <tr class="gt_col_headings header">
-<th id="russian_tv" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>Russian TV Reception</strong></th>
-<th id="vote_share" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>Pro-Russian Vote Share (%)</strong></th>
+<th id="russian_tv" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Group</th>
+<th id="n" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Respondents</th>
+<th id="avg_outcome" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" style="font-weight: bold" scope="col">Average pro-Russian vote</th>
 </tr>
 </thead>
 <tbody class="gt_table_body">
 <tr class="odd">
-<td class="gt_row gt_center" headers="russian_tv">0</td>
-<td class="gt_row gt_center" headers="vote_share">17.09</td>
+<td class="gt_row gt_left" headers="russian_tv" style="color: #1B9E77; font-weight: bold">Control (no Russian TV)</td>
+<td class="gt_row gt_center" headers="n">158</td>
+<td class="gt_row gt_center" headers="avg_outcome">17.1%</td>
 </tr>
 <tr class="even">
-<td class="gt_row gt_center" headers="russian_tv">1</td>
-<td class="gt_row gt_center" headers="vote_share">29.00</td>
+<td class="gt_row gt_left" headers="russian_tv" style="color: #D95F02; font-weight: bold">Treatment (Russian TV)</td>
+<td class="gt_row gt_center" headers="n">200</td>
+<td class="gt_row gt_center" headers="avg_outcome">29.0%</td>
 </tr>
-</tbody>
+</tbody><tfoot>
+<tr class="gt_sourcenotes odd">
+<td colspan="3" class="gt_sourcenote">Average pro-Russian vote is the share of respondents voting for a pro-Russian party.</td>
+</tr>
+</tfoot>
+
 </table>
 
 </div>
 </div>
 </div>
-<p>The data table suggests that a larger proportion of those that were exposed to Russian propaganda reported voting for a pro-Russian party compared to those that weren’t exposed.</p>
-<p>The question remains: did exposure to Russian propaganda change how some Ukrainians voted? In other words, did Russian propaganda work, at least on some voters?</p>
-</section>
-</section>
-<section id="making-a-causal-inference" class="level2">
-<h2 class="anchored" data-anchor-id="making-a-causal-inference">Making a causal inference</h2>
-<p>To recap, we want to find out if receiving Russian TV had a meaningful effect on a viewer’s probability of voting for a pro-Russian party in the 2014 Ukrainian parliamentary election.</p>
-<section id="the-experimental-ideal" class="level4">
-<h4 class="anchored" data-anchor-id="the-experimental-ideal">The experimental ideal</h4>
-<p>In an ideal world, our task would be relatively straightforward if we, as researchers, could randomly assign some Ukrainians to a treatment group that receives Russian TV and others to a control group that does not. By randomizing who gets exposed to the treatment, we would know that the only systematic difference between the groups is their Russian TV reception.</p>
-<p>their average voting behavior differs between the groups.</p>
+</figure>
+</div>
+</div>
+<p>To calculate the average treatment effect, we simply take the difference:</p>
 <p><span class="math display">\[
-\widehat{\text{average treatment effect}} = \bar{Y}_\text{treatment group} - \bar{Y}_\text{control group}
+\text{average treatment effect} = 29 - 17.1 = 11.9 \text{ percentage points}
 \]</span></p>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Learning check
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Our hypothetical experiment produced an average treatment effect of 11.9 percentage points. Which of the following is the best interpretation of this number?</p>
+<div id="radio_WYRATMZUGD" class="webex-radiogroup">
+<label><input type="radio" autocomplete="off" name="radio_WYRATMZUGD" value=""> <span>Every Ukrainian who received Russian TV was 11.9 percentage points more likely to vote for a pro-Russian party.</span></label><label><input type="radio" autocomplete="off" name="radio_WYRATMZUGD" value=""> <span>11.9% of Ukrainians who received Russian TV switched their vote to a pro-Russian party.</span></label><label><input type="radio" autocomplete="off" name="radio_WYRATMZUGD" value="answer"> <span>On average, the share of pro-Russian voters was 11.9 percentage points higher in the group that received Russian TV than in the group that did not.</span></label><label><input type="radio" autocomplete="off" name="radio_WYRATMZUGD" value=""> <span>Overall, 11.9% of all respondents voted for a pro-Russian party.</span></label>
+</div>
+</div>
+</div>
+</section>
+<section id="the-reality-of-observational-research" class="level4">
+<h4 class="anchored" data-anchor-id="the-reality-of-observational-research">The reality of observational research</h4>
+<p>Sadly, our hypothetical experiment is not real. In fact, it is very common in the social sciences to find that the experiments we can imagine are in fact unfeasible, too costly, or unethical to carry out in the real world. Most of the time researchers in the social sciences cannot randomly assign people to treatment or control groups and then simply subtract their differences to estimate average causal effects. In contrast to experiment designs, we usually must work with <strong>observational data</strong>.</p>
+<p>Observational designs require additional features to address the fact that our treatment and control groups may not be comparable on average.</p>
 </section>
 <section id="specify-statistical-model" class="level3">
 <h3 class="anchored" data-anchor-id="specify-statistical-model">Specify statistical model</h3>
@@ -1218,23 +1381,23 @@ Figure&nbsp;2
 <h3 class="anchored" data-anchor-id="fit-model-to-data">Fit model to data</h3>
 <div class="cell">
 <div class="cell-output-display">
-<div id="jcswyrcogp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-<style>#jcswyrcogp table {
+<div id="tojqejdsfx" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#tojqejdsfx table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#jcswyrcogp thead, #jcswyrcogp tbody, #jcswyrcogp tfoot, #jcswyrcogp tr, #jcswyrcogp td, #jcswyrcogp th {
+#tojqejdsfx thead, #tojqejdsfx tbody, #tojqejdsfx tfoot, #tojqejdsfx tr, #tojqejdsfx td, #tojqejdsfx th {
   border-style: none;
 }
 
-#jcswyrcogp p {
+#tojqejdsfx p {
   margin: 0;
   padding: 0;
 }
 
-#jcswyrcogp .gt_table {
+#tojqejdsfx .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1260,12 +1423,12 @@ Figure&nbsp;2
   border-left-color: #D3D3D3;
 }
 
-#jcswyrcogp .gt_caption {
+#tojqejdsfx .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#jcswyrcogp .gt_title {
+#tojqejdsfx .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1277,7 +1440,7 @@ Figure&nbsp;2
   border-bottom-width: 0;
 }
 
-#jcswyrcogp .gt_subtitle {
+#tojqejdsfx .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1289,7 +1452,7 @@ Figure&nbsp;2
   border-top-width: 0;
 }
 
-#jcswyrcogp .gt_heading {
+#tojqejdsfx .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1301,13 +1464,13 @@ Figure&nbsp;2
   border-right-color: #D3D3D3;
 }
 
-#jcswyrcogp .gt_bottom_border {
+#tojqejdsfx .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#jcswyrcogp .gt_col_headings {
+#tojqejdsfx .gt_col_headings {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1322,7 +1485,7 @@ Figure&nbsp;2
   border-right-color: #D3D3D3;
 }
 
-#jcswyrcogp .gt_col_heading {
+#tojqejdsfx .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1342,7 +1505,7 @@ Figure&nbsp;2
   overflow-x: hidden;
 }
 
-#jcswyrcogp .gt_column_spanner_outer {
+#tojqejdsfx .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1354,15 +1517,15 @@ Figure&nbsp;2
   padding-right: 4px;
 }
 
-#jcswyrcogp .gt_column_spanner_outer:first-child {
+#tojqejdsfx .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#jcswyrcogp .gt_column_spanner_outer:last-child {
+#tojqejdsfx .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#jcswyrcogp .gt_column_spanner {
+#tojqejdsfx .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
@@ -1374,11 +1537,11 @@ Figure&nbsp;2
   width: 100%;
 }
 
-#jcswyrcogp .gt_spanner_row {
+#tojqejdsfx .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#jcswyrcogp .gt_group_heading {
+#tojqejdsfx .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1404,7 +1567,7 @@ Figure&nbsp;2
   text-align: left;
 }
 
-#jcswyrcogp .gt_empty_group_heading {
+#tojqejdsfx .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1419,15 +1582,15 @@ Figure&nbsp;2
   vertical-align: middle;
 }
 
-#jcswyrcogp .gt_from_md > :first-child {
+#tojqejdsfx .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#jcswyrcogp .gt_from_md > :last-child {
+#tojqejdsfx .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#jcswyrcogp .gt_row {
+#tojqejdsfx .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1446,7 +1609,7 @@ Figure&nbsp;2
   overflow-x: hidden;
 }
 
-#jcswyrcogp .gt_stub {
+#tojqejdsfx .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1459,7 +1622,7 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#jcswyrcogp .gt_stub_row_group {
+#tojqejdsfx .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1473,15 +1636,15 @@ Figure&nbsp;2
   vertical-align: top;
 }
 
-#jcswyrcogp .gt_row_group_first td {
+#tojqejdsfx .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#jcswyrcogp .gt_row_group_first th {
+#tojqejdsfx .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#jcswyrcogp .gt_summary_row {
+#tojqejdsfx .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1491,16 +1654,16 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#jcswyrcogp .gt_first_summary_row {
+#tojqejdsfx .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#jcswyrcogp .gt_first_summary_row.thick {
+#tojqejdsfx .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#jcswyrcogp .gt_last_summary_row {
+#tojqejdsfx .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1510,7 +1673,7 @@ Figure&nbsp;2
   border-bottom-color: #D3D3D3;
 }
 
-#jcswyrcogp .gt_grand_summary_row {
+#tojqejdsfx .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1520,7 +1683,7 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#jcswyrcogp .gt_first_grand_summary_row {
+#tojqejdsfx .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1530,7 +1693,7 @@ Figure&nbsp;2
   border-top-color: #D3D3D3;
 }
 
-#jcswyrcogp .gt_last_grand_summary_row_top {
+#tojqejdsfx .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1540,11 +1703,11 @@ Figure&nbsp;2
   border-bottom-color: #D3D3D3;
 }
 
-#jcswyrcogp .gt_striped {
+#tojqejdsfx .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#jcswyrcogp .gt_table_body {
+#tojqejdsfx .gt_table_body {
   border-top-style: solid;
   border-top-width: 2px;
   border-top-color: #D3D3D3;
@@ -1553,7 +1716,7 @@ Figure&nbsp;2
   border-bottom-color: #D3D3D3;
 }
 
-#jcswyrcogp .gt_footnotes {
+#tojqejdsfx .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1567,7 +1730,7 @@ Figure&nbsp;2
   border-right-color: #D3D3D3;
 }
 
-#jcswyrcogp .gt_footnote {
+#tojqejdsfx .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1576,7 +1739,7 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#jcswyrcogp .gt_sourcenotes {
+#tojqejdsfx .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1590,7 +1753,7 @@ Figure&nbsp;2
   border-right-color: #D3D3D3;
 }
 
-#jcswyrcogp .gt_sourcenote {
+#tojqejdsfx .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1598,72 +1761,72 @@ Figure&nbsp;2
   padding-right: 5px;
 }
 
-#jcswyrcogp .gt_left {
+#tojqejdsfx .gt_left {
   text-align: left;
 }
 
-#jcswyrcogp .gt_center {
+#tojqejdsfx .gt_center {
   text-align: center;
 }
 
-#jcswyrcogp .gt_right {
+#tojqejdsfx .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#jcswyrcogp .gt_font_normal {
+#tojqejdsfx .gt_font_normal {
   font-weight: normal;
 }
 
-#jcswyrcogp .gt_font_bold {
+#tojqejdsfx .gt_font_bold {
   font-weight: bold;
 }
 
-#jcswyrcogp .gt_font_italic {
+#tojqejdsfx .gt_font_italic {
   font-style: italic;
 }
 
-#jcswyrcogp .gt_super {
+#tojqejdsfx .gt_super {
   font-size: 65%;
 }
 
-#jcswyrcogp .gt_footnote_marks {
+#tojqejdsfx .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#jcswyrcogp .gt_asterisk {
+#tojqejdsfx .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#jcswyrcogp .gt_indent_1 {
+#tojqejdsfx .gt_indent_1 {
   text-indent: 5px;
 }
 
-#jcswyrcogp .gt_indent_2 {
+#tojqejdsfx .gt_indent_2 {
   text-indent: 10px;
 }
 
-#jcswyrcogp .gt_indent_3 {
+#tojqejdsfx .gt_indent_3 {
   text-indent: 15px;
 }
 
-#jcswyrcogp .gt_indent_4 {
+#tojqejdsfx .gt_indent_4 {
   text-indent: 20px;
 }
 
-#jcswyrcogp .gt_indent_5 {
+#tojqejdsfx .gt_indent_5 {
   text-indent: 25px;
 }
 
-#jcswyrcogp .katex-display {
+#tojqejdsfx .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#jcswyrcogp div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#tojqejdsfx div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1718,16 +1881,54 @@ Figure&nbsp;2
 </div>
 <div class="callout-body-container callout-body">
 <p>Based on the fitted model above, how should we interpret the coefficient on <code>russian_tv</code> (<span class="math inline">\(\hat\beta_1 = 0.12\)</span>)?</p>
-<div id="radio_FXBNIAUIZQ" class="webex-radiogroup">
-<label><input type="radio" autocomplete="off" name="radio_FXBNIAUIZQ" value=""> <span>Receiving Russian TV causes a voter's probability of voting pro-Russian to increase by 12 percentage points.</span></label><label><input type="radio" autocomplete="off" name="radio_FXBNIAUIZQ" value="answer"> <span>Respondents who receive Russian TV voted pro-Russian at a rate about 12 percentage points higher, on average, than respondents who don't — but this is an association, not necessarily a causal effect.</span></label><label><input type="radio" autocomplete="off" name="radio_FXBNIAUIZQ" value=""> <span>12% of all respondents received Russian TV.</span></label><label><input type="radio" autocomplete="off" name="radio_FXBNIAUIZQ" value=""> <span>The model predicts that 12% of Russian TV viewers will vote pro-Russian.</span></label>
+<div id="radio_NJKLSXKOVJ" class="webex-radiogroup">
+<label><input type="radio" autocomplete="off" name="radio_NJKLSXKOVJ" value=""> <span>Receiving Russian TV causes a voter's probability of voting pro-Russian to increase by 12 percentage points.</span></label><label><input type="radio" autocomplete="off" name="radio_NJKLSXKOVJ" value="answer"> <span>Respondents who receive Russian TV voted pro-Russian at a rate about 12 percentage points higher, on average, than respondents who don't — but this is an association, not necessarily a causal effect.</span></label><label><input type="radio" autocomplete="off" name="radio_NJKLSXKOVJ" value=""> <span>12% of all respondents received Russian TV.</span></label><label><input type="radio" autocomplete="off" name="radio_NJKLSXKOVJ" value=""> <span>The model predicts that 12% of Russian TV viewers will vote pro-Russian.</span></label>
 </div>
 </div>
 </div>
 </section>
 </section>
+</section>
+<section id="dealing-with-confounders" class="level2">
+<h2 class="anchored" data-anchor-id="dealing-with-confounders">Dealing with confounders</h2>
+<div class="cell" data-layout-align="center">
+<div class="cell-output-display">
+<div id="fig-causal-diagram-3" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-causal-diagram-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div>
+<pre class="mermaid mermaid-js" data-label="fig-causal-diagram-3">flowchart LR
+  C(within_25km) --&gt; A(Propaganda)
+  C --&gt; B(Hearts and minds)
+  A --&gt; B
+</pre>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-causal-diagram-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: A causal diagram in which living within 25 km of the Russian border is a confounder: it may affect both exposure to propaganda and hearts and minds.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="summary" class="level2">
+<h2 class="anchored" data-anchor-id="summary">Summary</h2>
+<p>To recap, we set out with a big, important question: does propaganda work? To answer it, we looked to see if receiving Russian TV had a meaningful effect on a viewer’s probability of voting for a pro-Russian party in the 2014 Ukrainian parliamentary election. By working with observational data, causal diagrams, and a multiple regression model we were able to</p>
+
 </section>
 
-</main>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-llaudetDataAnalysisSocial2023" class="csl-entry" role="listitem">
+Llaudet, Elena, and Kosuke Imai. 2023. <em>Data Analysis for Social Science: A Friendly and Practical Introduction</em>. Princeton University Press.
+</div>
+</div></section><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>This module is based on <span class="citation" data-cites="llaudetDataAnalysisSocial2023">Llaudet and Imai (<a href="#ref-llaudetDataAnalysisSocial2023" role="doc-biblioref">2023</a>)</span>, Chapter 5. Data supplied by the authors.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main>
 <!-- /main column -->
 <script>
 
